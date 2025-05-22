@@ -1,0 +1,77 @@
+const express = require('express');
+const { MongoClient, ServerApiVersion } = require('mongodb');
+const app = express();
+const cors = require('cors');
+require('dotenv').config();
+const port = process.env.PORT || 3000;
+
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// MongoDB connection
+const uri = `mongodb+srv://${process.env.DB_USER}:${process.env.DB_PASS}@cluster0.xrkcnh7.mongodb.net/?retryWrites=true&w=majority&appName=Cluster0`;
+
+
+const client = new MongoClient(uri, {
+  serverApi: {
+    version: ServerApiVersion.v1,
+    strict: true,
+    deprecationErrors: true,
+  }
+});
+async function run() {
+  try {
+    await client.connect();
+    const recipeCollection = client.db('recipedb').collection('recipe');
+
+    // Get all recipes
+    app.get('/recipe', async (req, res) => {
+      const cursor = recipeCollection.find();
+      const result = await cursor.toArray();
+      res.send(result);
+    });
+
+    // Get a single recipe by ID
+    // app.get('/recipe/:id', async (req, res) => {
+      
+    // });
+
+
+    // Add a new recipe
+    app.post('/recipe', async (req, res) => {
+      const newRecipe = req.body;
+      console.log(newRecipe);
+      const result = await recipeCollection.insertOne(newRecipe);
+      res.send(result);
+      
+    });
+
+    // Update a recipe
+    // app.put('/recipe/:id', async (req, res) => {
+      
+    // });
+
+    // Delete a recipe
+    app.delete('/recipe/:id', async (req, res) => {
+      
+    });
+
+
+    await client.db("admin").command({ ping: 1 });
+    console.log("Pinged your deployment. You successfully connected to MongoDB!");
+  }
+  finally {
+    // Ensures that the client will close when you finish/error
+    // await client.close();
+  }
+}
+run().catch(console.dir);
+
+app.get('/', (req, res) => {
+  res.send('server is running');
+})
+app.listen(port, () => {
+  console.log(`Example app listening on port ${port}`)
+})
