@@ -1,5 +1,5 @@
 const express = require('express');
-const { MongoClient, ServerApiVersion } = require('mongodb');
+const { MongoClient, ServerApiVersion, ObjectId } = require('mongodb');
 const app = express();
 const cors = require('cors');
 require('dotenv').config();
@@ -34,15 +34,18 @@ async function run() {
     });
 
     // Get a single recipe by ID
-    // app.get('/recipe/:id', async (req, res) => {
+    app.get('/recipe/:id', async (req, res) => {
+      const id = req.params.id;
+      const query = { _id: new ObjectId(id) };
+      const recipe = await recipeCollection.findOne(query);
+      res.send(recipe);
       
-    // });
+    });
 
 
     // Add a new recipe
     app.post('/recipe', async (req, res) => {
       const newRecipe = req.body;
-      console.log(newRecipe);
       const result = await recipeCollection.insertOne(newRecipe);
       res.send(result);
       
@@ -54,9 +57,9 @@ async function run() {
     // });
 
     // Delete a recipe
-    app.delete('/recipe/:id', async (req, res) => {
+    // app.delete('/recipe/:id', async (req, res) => {
       
-    });
+    // });
 
 
     await client.db("admin").command({ ping: 1 });
