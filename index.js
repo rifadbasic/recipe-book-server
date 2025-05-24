@@ -23,9 +23,41 @@ async function run() {
   try {
     await client.connect();
     const recipeCollection = client.db("recipedb").collection("recipe");
+    const userCollection = client.db("recipedb").collection("users");
+
+    // User authentication
+    app.post("/users", async (req, res) => {
+      const userData = req.body;
+      // console.log(user);
+      const result = await userCollection.insertOne(userData);
+      res.send(result);
+    });
+
+    // Get all users
+    app.get("/users", async (req, res) => {
+      const cursor = userCollection.find();
+      const result = await cursor.toArray();
+      res.send(result);
+    });
+
+    // Get a single user by email
+    app.get("/users/:email", async (req, res) => {
+      const email = req.params.email;
+      const query = { email: email };
+      const user = await userCollection.findOne(query);
+      if (user) {
+        return res.send(user);
+      } else {
+        return res.status(404).send({ message: "User not found" });
+      }
+    });
+
+
 
     // Get all recipes
     app.get("/recipe", async (req, res) => {
+      const { searchParams } = req.query;
+      console.log(searchParams);
       const cursor = recipeCollection.find();
       const result = await cursor.toArray();
       res.send(result);
