@@ -56,8 +56,7 @@ async function run() {
 
     // Get all recipes
     app.get("/recipe", async (req, res) => {
-      const { searchParams } = req.query;
-      console.log(searchParams);
+      
       const cursor = recipeCollection.find();
       const result = await cursor.toArray();
       res.send(result);
